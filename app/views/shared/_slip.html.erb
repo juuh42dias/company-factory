@@ -1,0 +1,13 @@
+<% orders = orders_by_department[department.id] || [] %>
+<% blocked = orders.count { |o| o.status == "bloqueada" } %>
+<%= link_to department_path(department), class: "slip #{'is-blocked' if blocked.positive?}" do %>
+  <span class="slip-code"><%= department.code %> · <%= department.erp_module.split("·").first.strip %></span>
+  <span class="slip-name"><%= department.name %></span>
+  <span class="slip-meta">
+    <%= pluralize(department.agents.size, "agente", plural: "agentes") %><% if blocked.positive? %> · <span class="blocked"><%= blocked %> bloqueada<%= "s" if blocked > 1 %></span><% end %>
+  </span>
+  <span class="slip-orders">
+    <strong class="<%= "has-blocked" if blocked.positive? %>"><%= orders.size %></strong>
+    <span>ordens</span>
+  </span>
+<% end %>

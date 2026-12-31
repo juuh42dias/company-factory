@@ -1,0 +1,32 @@
+<% content_for :title, "Políticas" %>
+<% content_for :crumb, "Políticas e protocolo" %>
+
+<header class="masthead">
+  <h1>Protocolo da companhia</h1>
+  <p class="lede">O contrato de trabalho que vale para todos os departamentos. Fonte: <code style="font-family: var(--font-mono); font-size: 13px">docs/protocolo.md</code>.</p>
+</header>
+
+<div class="split">
+  <article class="prose"><%= @policies_html %></article>
+  <aside class="stack">
+    <section class="card">
+      <h2>Onde ficam as regras</h2>
+      <dl class="facts">
+        <dt>Organograma</dt>
+        <dd><code>config/company/departments.yml</code></dd>
+        <dt>Estatutos</dt>
+        <dd><code>config/company/departments/*.md</code></dd>
+        <dt>Triagem</dt>
+        <dd><code>config/company/routing.yml</code></dd>
+        <dt>Transições</dt>
+        <dd><code>app/services/company/work_orders/transition.rb</code></dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>Resumo em três linhas</h2>
+      <p class="hint" style="font-size: 14px; color: var(--text); line-height: 1.55">
+        Toda entrega é uma ordem de serviço com dono e critério de aceite. Dinheiro, contrato, pessoas, acesso, produção e comunicação externa param em porteira humana nomeada. Nada é concluído sem prova registrada no livro.
+      </p>
+    </section>
+  </aside>
+</div>

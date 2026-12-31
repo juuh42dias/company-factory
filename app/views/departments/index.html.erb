@@ -1,0 +1,47 @@
+<% content_for :title, "Departamentos" %>
+<% content_for :crumb, "Departamentos" %>
+
+<header class="masthead">
+  <h1><%= @departments.size %> departamentos, um módulo de ERP cada</h1>
+  <p class="lede">A empresa segue o organograma clássico de um ERP: <strong>Receita</strong> (Comercial, Marketing, Atendimento), <strong>Entrega</strong> (Produto, Desenvolvimento, Operações, Qualidade) e <strong>Meio</strong> (Finanças, Suprimentos, Pessoas, Jurídico, Tecnologia), com a <strong>Diretoria</strong> acima. Cada um tem estatuto próprio, agentes especializados e porteiras explícitas.</p>
+</header>
+
+<% Department::MACRO_PROCESS_ORDER.each do |macro| %>
+  <% band = @bands[macro] || [] %>
+  <% next if band.empty? %>
+  <section aria-labelledby="band-<%= macro %>">
+    <div class="section-head">
+      <h2 id="band-<%= macro %>"><%= Department::MACRO_PROCESSES[macro] %></h2>
+      <p><%= pluralize(band.size, "departamento", plural: "departamentos") %></p>
+    </div>
+    <div class="table-wrap">
+      <table class="registry">
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Departamento</th>
+            <th scope="col">Módulo de ERP</th>
+            <th scope="col">Autonomia</th>
+            <th scope="col" class="num">Agentes</th>
+            <th scope="col" class="num">Ordens abertas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% band.each do |department| %>
+            <tr>
+              <td class="code"><%= department.code %></td>
+              <td class="title-cell">
+                <%= link_to department.name, department_path(department) %>
+                <span class="sub"><%= department.purpose %></span>
+              </td>
+              <td><%= department.erp_module %></td>
+              <td><%= autonomy_tag(department.autonomy_level) %></td>
+              <td class="num"><%= department.agents.size %></td>
+              <td class="num"><%= @open_counts[department.id].to_i %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% end %>

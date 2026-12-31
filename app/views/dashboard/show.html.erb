@@ -1,0 +1,113 @@
+<% content_for :title, "Painel" %>
+<% content_for :crumb, "Painel" %>
+
+<header class="masthead">
+  <% if @attention.any? %>
+    <h1><%= @attention.size %> <%= @attention.size == 1 ? "ordem pede" : "ordens pedem" %> decisão humana</h1>
+    <p class="lede">
+      <%= @in_review %> em revisão<% if @gated.positive? %> — <strong><%= @gated %> esperando porteira humana</strong><% end %> — e
+      <%= @blocked %> <%= @blocked == 1 ? "bloqueada" : "bloqueadas" %>.
+      <% dev = @departments.find { |d| d.code == "dev" } %>
+      <% unless dev.nil? %>
+        <% dev_orders = @orders_by_department[dev.id] || [] %>
+        A Software Factory tem <strong><%= dev_orders.size %> ordens abertas</strong> (<%= dev_orders.count { |o| o.status == "em_execucao" } %> em execução).
+      <% end %>
+    </p>
+  <% else %>
+    <h1>Nada parado em porteira humana</h1>
+    <p class="lede">Nenhuma ordem espera decisão agora. As <%= @open_orders.size %> ordens abertas seguem nos departamentos; <%= @completed_this_month %> foram concluídas neste mês.</p>
+  <% end %>
+</header>
+
+<section class="pulse" aria-label="Pulso da companhia">
+  <div class="pulse-item">
+    <span class="pulse-value"><%= @open_orders.size %></span>
+    <span class="pulse-label"><%= link_to "Ordens abertas na empresa", work_orders_path %></span>
+  </div>
+  <div class="pulse-item">
+    <span class="pulse-value"><%= @in_progress %></span>
+    <span class="pulse-label"><%= link_to "Em execução agora", work_orders_path(status: "em_execucao") %></span>
+  </div>
+  <div class="pulse-item">
+    <span class="pulse-value <%= "is-red" if @attention.any? %>"><%= @attention.size %></span>
+    <span class="pulse-label">Pedem decisão humana (revisão + bloqueio)</span>
+  </div>
+  <div class="pulse-item">
+    <span class="pulse-value"><%= @completed_this_month %></span>
+    <span class="pulse-label"><%= link_to "Concluídas neste mês", work_orders_path(status: "concluida") %></span>
+  </div>
+</section>
+
+<section class="org" aria-labelledby="org-title">
+  <div class="section-head">
+    <h2 id="org-title">Organograma</h2>
+    <p><%= @departments.size %> departamentos · <%= @departments.sum { |d| d.agents.size } %> agentes · cada caixa é um módulo de ERP</p>
+  </div>
+
+  <div class="org-top">
+    <% @directorate.each do |department| %>
+      <div class="slip slip--directoria">
+        <span class="slip-code"><%= department.code %> · <%= department.erp_module %></span>
+        <span class="slip-name"><%= department.name %></span>
+        <span class="slip-meta"><%= pluralize(department.agents.size, "agente", plural: "agentes") %> · <%= department.autonomy[:code] %> <%= department.autonomy[:label] %></span>
+        <span class="slip-orders">
+          <strong><%= (@orders_by_department[department.id] || []).size %></strong>
+          <span>ordens</span>
+        </span>
+      </div>
+    <% end %>
+  </div>
+  <div class="org-trunk" aria-hidden="true" style="width:1px;height:18px;background:var(--rule-strong);margin:0 auto;"></div>
+
+  <div class="org-bands">
+    <% Department::MACRO_PROCESS_ORDER.reject { |m| m == "diretoria" }.each do |macro| %>
+      <% band = @bands[macro] || [] %>
+      <div class="band">
+        <div class="band-head">
+          <h3><%= Department::MACRO_PROCESSES[macro] %></h3>
+          <span><%= band.size %> dep.</span>
+        </div>
+        <div class="slips">
+          <% band.each do |department| %>
+            <%= render "shared/slip", department: department, orders_by_department: @orders_by_department %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<div class="split">
+  <section aria-labelledby="queue-title">
+    <div class="section-head">
+      <h2 id="queue-title">Fila de protocolo</h2>
+      <p><%= link_to "Abrir nova ordem", new_work_order_path, style: "color:var(--ink)" %></p>
+    </div>
+    <%= render "shared/order_table", work_orders: @queue, show_department: false, show_department_in_sub: true, show_owner: false %>
+  </section>
+
+  <aside aria-labelledby="dispatch-title">
+    <div class="section-head">
+      <h2 id="dispatch-title">Últimos despachos</h2>
+    </div>
+    <% if @recent_events.any? %>
+      <ol class="dispatch-list">
+        <% @recent_events.each do |event| %>
+          <li>
+            <time datetime="<%= event.created_at.iso8601 %>"><%= short_datetime(event.created_at) %></time>
+            <div>
+              <span class="who"><%= event.actor %></span>
+              <% if event.work_order %>
+                <a class="order-ref" href="<%= work_order_path(event.work_order) %>"><%= event.work_order.code %></a>
+              <% end %>
+              <br>
+              <span><%= event.message %></span>
+            </div>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="empty">Nenhum despacho registrado ainda.</p>
+    <% end %>
+  </aside>
+</div>

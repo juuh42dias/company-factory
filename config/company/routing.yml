@@ -1,0 +1,268 @@
+# Regras determinísticas da triagem da Diretoria (Company::Triage).
+# Cada sinal é um radical em minúsculas, sem acento, comparado com o texto
+# normalizado do pedido (singular e plural precisam ser listados). O peso
+# indica o quanto aquele termo puxa a ordem para o departamento. A triagem
+# explica o resultado: lista os sinais que pontuaram. Quando nenhum sinal passa
+# do mínimo (padrão 2), a ordem fica com a Diretoria para triagem humana. Um
+# modelo de linguagem pode substituir isto depois, mantendo o mesmo contrato
+# de saída: departamento, pontuação, sinais e explicação.
+
+minimum_score: 2
+
+signals:
+  dev:
+    software: 3
+    bug: 3
+    bugs: 3
+    erro: 2
+    erros: 2
+    deploy: 3
+    deploys: 3
+    codigo: 3
+    api: 2
+    apis: 2
+    integracao: 2
+    integracoes: 2
+    aplicativo: 2
+    sistema: 2
+    sistemas: 2
+    pagina: 2
+    paginas: 2
+    tela: 2
+    telas: 2
+    banco de dados: 3
+    migracao de dados: 2
+    pr: 2
+    teste: 1
+    testes: 1
+    site: 2
+    portal: 2
+    webhook: 2
+    webhooks: 2
+  prd:
+    roadmap: 3
+    roadmaps: 3
+    produto: 2
+    produtos: 2
+    descoberta: 3
+    hipotese: 3
+    hipoteses: 3
+    requisito: 2
+    requisitos: 2
+    criterio de aceite: 3
+    criterios de aceite: 3
+    prototipo: 2
+    prototipos: 2
+    usabilidade: 2
+    persona: 2
+    personas: 2
+    pesquisa com usuario: 3
+  com:
+    cliente: 1
+    clientes: 1
+    proposta: 3
+    propostas: 3
+    venda: 3
+    vendas: 3
+    negociacao: 3
+    negociacoes: 3
+    desconto: 3
+    descontos: 3
+    funil: 2
+    lead: 1
+    leads: 1
+    contrato de cliente: 2
+    contratos de cliente: 2
+    renovacao: 2
+    renovacoes: 2
+    oportunidade: 3
+    oportunidades: 3
+    fechamento: 2
+  mkt:
+    campanha: 3
+    campanhas: 3
+    conteudo: 2
+    conteudos: 2
+    blog: 3
+    post: 2
+    posts: 2
+    seo: 3
+    marca: 3
+    landing page: 3
+    landing pages: 3
+    evento: 2
+    eventos: 2
+    newsletter: 3
+    anuncio: 3
+    anuncios: 3
+    pagina de precos: 2
+    paginas de precos: 2
+    publicar: 2
+    publicacao: 2
+  fin:
+    pagamento: 3
+    pagamentos: 3
+    pagar: 2
+    receber: 2
+    fatura: 3
+    faturas: 3
+    faturamento: 3
+    nota fiscal: 3
+    notas fiscais: 3
+    nfe: 3
+    imposto: 3
+    impostos: 3
+    tributo: 3
+    tributos: 3
+    folha de pagamento: 2
+    orcamento: 2
+    orcamentos: 2
+    conciliacao: 3
+    cobranca: 3
+    cobrancas: 3
+    inadimplencia: 3
+    reembolso: 3
+    reembolsos: 3
+    despesa: 2
+    despesas: 2
+    lancamento contabil: 3
+    fechamento mensal: 3
+  sup:
+    compra: 3
+    compras: 3
+    comprar: 3
+    cotacao: 3
+    cotacoes: 3
+    fornecedor: 3
+    fornecedores: 3
+    licenca: 2
+    licencas: 2
+    contrato de fornecimento: 3
+    contratos de fornecimento: 3
+    homologar: 2
+    suprimento: 3
+    suprimentos: 3
+    equipamento: 2
+    equipamentos: 2
+  pes:
+    vaga: 3
+    vagas: 3
+    contratar pessoa: 3
+    contratacao: 3
+    contratacoes: 3
+    candidato: 3
+    candidatos: 3
+    entrevista: 3
+    entrevistas: 3
+    folha: 3
+    folhas: 3
+    ferias: 3
+    beneficios: 3
+    admissao: 3
+    admissoes: 3
+    demissao: 3
+    demissoes: 3
+    ponto: 2
+    onboar: 2
+    integracao de pessoa: 2
+    desempenho: 2
+    pessoas: 2
+  ops:
+    processo: 2
+    processos: 2
+    capacidade: 3
+    fila: 2
+    filas: 2
+    entrega: 2
+    entregas: 2
+    sla: 2
+    cronograma: 2
+    cronogramas: 2
+    gargalo: 3
+    gargalos: 3
+    procedimento: 3
+    procedimentos: 3
+    operacao: 3
+    operacoes: 3
+    escala: 1
+  atd:
+    cliente: 1
+    clientes: 1
+    suporte: 3
+    ticket: 3
+    tickets: 3
+    chamado: 3
+    chamados: 3
+    reclamacao: 3
+    reclamacoes: 3
+    atendimento: 3
+    duvida: 2
+    duvidas: 2
+    churn: 3
+    satisfacao: 2
+    base de conhecimento: 3
+  jur:
+    contrato: 2
+    contratos: 2
+    juridico: 3
+    lgpd: 3
+    privacidade: 3
+    dados pessoais: 3
+    clausula: 3
+    clausulas: 3
+    compliance: 3
+    politica: 2
+    politicas: 2
+    termo de uso: 3
+    termos de uso: 3
+    titular: 3
+    titulares: 3
+    notificacao: 2
+    notificacoes: 2
+    propriedade intelectual: 3
+    parecer legal: 3
+    assinatura: 2
+  qld:
+    auditoria: 3
+    auditorias: 3
+    auditar: 3
+    qualidade: 3
+    nao conformidade: 3
+    nao conformidades: 3
+    acao corretiva: 3
+    acoes corretivas: 3
+    causa raiz: 3
+    indicador: 2
+    indicadores: 2
+    amostra: 2
+    amostras: 2
+    verificar processo: 3
+  tec:
+    acesso: 2
+    acessos: 2
+    servidor: 3
+    servidores: 3
+    infraestrutura: 3
+    backup: 3
+    backups: 3
+    certificado: 3
+    certificados: 3
+    tls: 3
+    ssl: 3
+    seguranca: 3
+    senha: 2
+    senhas: 2
+    permissao: 3
+    permissoes: 3
+    rede: 2
+    vpn: 3
+    data center: 3
+    disponibilidade: 2
+    dados: 1
+    painel: 1
+    paineis: 1
+    bi: 2
+    vulnerabilidade: 3
+    vulnerabilidades: 3
+    dependencia: 2
+    dependencias: 2

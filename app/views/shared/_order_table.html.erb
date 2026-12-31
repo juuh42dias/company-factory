@@ -1,0 +1,41 @@
+<%# locals: work_orders, show_department: false, show_department_in_sub: false, show_owner: false, show_age: true %>
+<div class="table-wrap">
+  <table class="registry">
+    <thead>
+      <tr>
+        <th scope="col">Código</th>
+        <th scope="col">Ordem</th>
+        <% if local_assigns[:show_department] %><th scope="col">Departamento</th><% end %>
+        <% if local_assigns[:show_owner] %><th scope="col">Dono</th><% end %>
+        <th scope="col">Status</th>
+        <th scope="col">Porteira</th>
+        <% if local_assigns.fetch(:show_age, true) %><th scope="col" class="num">Aberta há</th><% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% if work_orders.empty? %>
+        <tr><td class="empty" colspan="7">Nenhuma ordem neste recorte.</td></tr>
+      <% end %>
+      <% work_orders.each do |work_order| %>
+        <tr>
+          <td class="code"><%= work_order.code %></td>
+          <td class="title-cell">
+            <%= link_to work_order.title, work_order_path(work_order) %>
+            <span class="sub"><%= work_order.department.name if local_assigns[:show_department_in_sub] %><%= " · " if local_assigns[:show_department_in_sub] %><%= work_order.priority_label %> · pedido de <%= work_order.requester %></span>
+          </td>
+          <% if local_assigns[:show_department] %>
+            <td><%= link_to work_order.department.name, department_path(work_order.department), class: "sub", style: "margin:0;color:var(--ink)" %></td>
+          <% end %>
+          <% if local_assigns[:show_owner] %>
+            <td><%= work_order.assigned_agent&.name || "—" %></td>
+          <% end %>
+          <td><%= status_tag(work_order) %></td>
+          <td><%= work_order.gate? ? gate_tag(work_order) : content_tag(:span, "—", class: "sub") %></td>
+          <% if local_assigns.fetch(:show_age, true) %>
+            <td class="num"><%= days_in_words(work_order.age_in_days) %></td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

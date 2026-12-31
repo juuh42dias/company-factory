@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <title><%= content_for(:title).present? ? "#{content_for(:title)} · Company Factory" : "Company Factory" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <meta name="description" content="Company Factory — uma empresa de agentes de IA organizada por departamentos clássicos de ERP, com a Software Factory no Desenvolvimento.">
+    <meta name="turbo-refresh-method" content="morph">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <%= link_to root_path, class: "brand", aria: { label: "Company Factory — início" } do %>
+          <span class="brand-mark" aria-hidden="true">CF</span>
+          <span class="brand-text">
+            <strong>Company Factory</strong>
+            <span>estudo · agentes de IA</span>
+          </span>
+        <% end %>
+
+        <nav class="nav" aria-label="Navegação principal">
+          <%= nav_link "Painel", root_path, controller_name == "dashboard" %>
+          <%= nav_link "Departamentos", departments_path, controller_name == "departments" %>
+          <%= nav_link "Ordens", work_orders_path, controller_name == "work_orders" %>
+          <%= nav_link "Políticas", policies_path, controller_name == "pages" %>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="foot-rule"></div>
+          <p><strong><%= Department.count %> departamentos</strong><br><%= Agent.count %> agentes · <%= Department.count %> módulos de ERP</p>
+          <p style="margin-top: 8px">Projeto experimental de estudo. Nenhuma ordem conclui sem nome humano.</p>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <span class="crumb"><%= content_for(:crumb).presence || "Painel" %></span>
+          <span><%= I18n.l(Date.current, format: "%d/%m/%Y") %> · <%= current_company.name %></span>
+        </header>
+
+        <% if notice.present? %>
+          <div class="flash flash-notice" role="status"><%= notice %></div>
+        <% end %>
+        <% if alert.present? %>
+          <div class="flash flash-alert" role="alert"><%= alert %></div>
+        <% end %>
+
+        <main class="content">
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

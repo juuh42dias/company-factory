@@ -1,0 +1,262 @@
+<% content_for :title, "#{@work_order.code} · #{@work_order.title}" %>
+<% content_for :crumb, safe_join([ link_to("Ordens", work_orders_path), " / #{@work_order.code}" ]) %>
+
+<header class="slip-head">
+  <div class="eyebrow">
+    <%= link_to "← Ordens", work_orders_path %>
+    <span><%= @work_order.code %></span>
+  </div>
+  <h1><%= @work_order.title %></h1>
+  <div class="slip-tags">
+    <%= status_tag(@work_order) %>
+    <% if @work_order.gate? %><%= gate_tag(@work_order) %><% end %>
+    <span class="mono-tag">Prioridade <%= @work_order.priority_label.downcase %></span>
+    <span class="mono-tag">Aberta há <%= days_in_words(@work_order.age_in_days) %></span>
+    <span class="mono-tag"><%= @work_order.approval_name.present? ? "Aprovada por #{@work_order.approval_name}" : "Sem aprovação registrada" %></span>
+  </div>
+</header>
+
+<div class="split">
+  <div class="stack">
+    <section aria-labelledby="request-title">
+      <div class="section-head">
+        <h2 id="request-title">Pedido</h2>
+        <p>por <%= @work_order.requester %></p>
+      </div>
+      <div class="prose"><%= @description_html %></div>
+    </section>
+
+    <% if @work_order.acceptance_criteria.present? %>
+      <section aria-labelledby="criteria-title">
+        <div class="section-head">
+          <h2 id="criteria-title">Critério de aceite</h2>
+          <p>o que precisa ser verdade para concluir</p>
+        </div>
+        <div class="prose"><%= md(@work_order.acceptance_criteria) %></div>
+      </section>
+    <% end %>
+
+    <section aria-labelledby="proof-title">
+      <div class="section-head">
+        <h2 id="proof-title">Prova</h2>
+        <p>sem prova, sem entrega</p>
+      </div>
+      <% if @work_order.evidence.present? %>
+        <div class="evidence-box <%= "is-approved" if @work_order.status == "concluida" %>">
+          <span class="box-label">Evidência registrada</span>
+          <%= @work_order.evidence %>
+          <% if @work_order.approval_name.present? %>
+            <p style="margin-top: 8px">
+              <strong>Aprovada por <%= @work_order.approval_name %></strong><% if @work_order.approval_note.present? %> — <%= @work_order.approval_note %><% end %>
+            </p>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="empty">Nenhuma prova registrada ainda. A ordem não vai para revisão sem evidência de execução e checks.</p>
+      <% end %>
+    </section>
+
+    <section aria-labelledby="book-title">
+      <div class="section-head">
+        <h2 id="book-title">Livro de registro</h2>
+        <p><%= pluralize(@events.size, "despacho", plural: "despachos") %></p>
+      </div>
+      <% if @events.any? %>
+        <ol class="book">
+          <% @events.each do |event| %>
+            <li class="kind-<%= event.kind %>">
+              <span class="book-meta"><%= short_datetime(event.created_at) %> · <span class="book-kind"><%= event.kind_label %></span> · <%= event.actor %></span>
+              <p><%= event.message %></p>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="empty">Nenhum despacho registrado.</p>
+      <% end %>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card" aria-labelledby="record-title">
+      <h2 id="record-title">Ficha da ordem</h2>
+      <dl class="facts">
+        <dt>Departamento</dt>
+        <dd><%= link_to @work_order.department.name, department_path(@work_order.department) %></dd>
+        <dt>Módulo ERP</dt>
+        <dd><%= @work_order.department.erp_module %></dd>
+        <dt>Dono</dt>
+        <dd><%= @work_order.assigned_agent&.name || "A definir" %></dd>
+        <dt>Origem</dt>
+        <dd><%= @work_order.source == "handoff" ? "Encaminhamento entre departamentos" : "Abertura manual" %></dd>
+        <dt>Prioridade</dt>
+        <dd><%= @work_order.priority_label %></dd>
+        <dt>Prazo</dt>
+        <dd><%= @work_order.due_on ? I18n.l(@work_order.due_on, format: "%d/%m/%Y") : "—" %></dd>
+        <dt>Porteira</dt>
+        <dd><%= @work_order.gate_label || "Nenhuma" %></dd>
+        <dt>Aberta em</dt>
+        <dd><%= short_datetime(@work_order.opened_at) %></dd>
+        <% if @work_order.completed_at.present? %>
+          <dt>Encerrada em</dt>
+          <dd><%= short_datetime(@work_order.completed_at) %></dd>
+        <% end %>
+        <% if @work_order.triage_rationale.present? %>
+          <dt>Triagem</dt>
+          <dd style="white-space: pre-line"><%= @work_order.triage_rationale %></dd>
+        <% end %>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="actions-title">
+      <h2 id="actions-title">Despacho</h2>
+
+      <% case @work_order.status %>
+      <% when "aberta" %>
+        <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+          <%= hidden_field_tag :action_name, "iniciar" %>
+          <h3>Iniciar execução</h3>
+          <div class="field">
+            <label for="agent_id">Agente responsável</label>
+            <select name="agent_id" id="agent_id">
+              <% @agents.each do |agent| %>
+                <option value="<%= agent.id %>"><%= agent.name %> · <%= agent.autonomy[:code] %></option>
+              <% end %>
+            </select>
+          </div>
+          <%= submit_tag "Iniciar execução", class: "btn" %>
+        <% end %>
+        <details class="more">
+          <summary>Bloquear ou cancelar</summary>
+          <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+            <%= hidden_field_tag :action_name, "bloquear" %>
+            <div class="field">
+              <label for="block_note">O que está bloqueando</label>
+              <textarea name="note" id="block_note" style="min-height:70px" required></textarea>
+            </div>
+            <%= submit_tag "Bloquear ordem", class: "btn btn-danger" %>
+          <% end %>
+          <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+            <%= hidden_field_tag :action_name, "cancelar" %>
+            <div class="field">
+              <label for="cancel_note">Por que cancelar</label>
+              <textarea name="note" id="cancel_note" style="min-height:70px" required></textarea>
+            </div>
+            <%= submit_tag "Cancelar ordem", class: "btn btn-danger" %>
+          <% end %>
+        </details>
+
+      <% when "em_execucao" %>
+        <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+          <%= hidden_field_tag :action_name, "enviar_para_revisao" %>
+          <h3>Registrar prova e enviar para revisão</h3>
+          <div class="field">
+            <label for="evidence">Evidência (execução e checks)</label>
+            <textarea name="evidence" id="evidence" required placeholder="O que foi executado, quais checks rodaram e o resultado."><%= @work_order.evidence %></textarea>
+            <span class="help">Sem evidência a ordem não avança. É a regra "sem prova, sem entrega".</span>
+          </div>
+          <%= submit_tag "Enviar para revisão", class: "btn" %>
+        <% end %>
+        <details class="more">
+          <summary>Bloquear ou cancelar</summary>
+          <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+            <%= hidden_field_tag :action_name, "bloquear" %>
+            <div class="field">
+              <label for="block_note">O que está bloqueando</label>
+              <textarea name="note" id="block_note" style="min-height:70px" required></textarea>
+            </div>
+            <%= submit_tag "Bloquear ordem", class: "btn btn-danger" %>
+          <% end %>
+          <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+            <%= hidden_field_tag :action_name, "cancelar" %>
+            <div class="field">
+              <label for="cancel_note">Por que cancelar</label>
+              <textarea name="note" id="cancel_note" style="min-height:70px" required></textarea>
+            </div>
+            <%= submit_tag "Cancelar ordem", class: "btn btn-danger" %>
+          <% end %>
+        </details>
+
+      <% when "em_revisao" %>
+        <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+          <%= hidden_field_tag :action_name, "aprovar" %>
+          <h3>Aprovar e concluir</h3>
+          <% if @work_order.gate? %>
+            <p class="hint" style="color: var(--red)">Porteira aberta: <%= @work_order.gate_label %>. A aprovação exige nome e justificativa.</p>
+          <% end %>
+          <div class="field">
+            <label for="approval_name">Quem aprova (nome humano)</label>
+            <input type="text" name="approval_name" id="approval_name" required placeholder="Ex.: Ana Souza">
+          </div>
+          <div class="field">
+            <label for="approval_note">Justificativa <%= "(obrigatória nesta ordem)" if @work_order.gate? %></label>
+            <textarea name="note" id="approval_note" style="min-height:70px" <%= "required" if @work_order.gate? %> placeholder="O que foi conferido antes de aprovar."></textarea>
+          </div>
+          <%= submit_tag "Aprovar e concluir", class: "btn btn-approve" %>
+        <% end %>
+        <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+          <%= hidden_field_tag :action_name, "devolver" %>
+          <h3>Devolver para execução</h3>
+          <div class="field">
+            <label for="return_note">O que falta</label>
+            <textarea name="note" id="return_note" style="min-height:70px" required placeholder="Motivo da devolução; entra no próximo ciclo."></textarea>
+          </div>
+          <%= submit_tag "Devolver", class: "btn btn-ghost" %>
+        <% end %>
+        <details class="more">
+          <summary>Cancelar ordem</summary>
+          <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+            <%= hidden_field_tag :action_name, "cancelar" %>
+            <div class="field">
+              <label for="cancel_note">Por que cancelar</label>
+              <textarea name="note" id="cancel_note" style="min-height:70px" required></textarea>
+            </div>
+            <%= submit_tag "Cancelar ordem", class: "btn btn-danger" %>
+          <% end %>
+        </details>
+
+      <% when "bloqueada" %>
+        <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+          <%= hidden_field_tag :action_name, "desbloquear" %>
+          <h3>Desbloquear</h3>
+          <div class="field">
+            <label for="unblock_note">O que destravou</label>
+            <textarea name="note" id="unblock_note" style="min-height:70px" placeholder="Opcional, mas ajuda o próximo despacho."></textarea>
+          </div>
+          <%= submit_tag "Desbloquear ordem", class: "btn" %>
+        <% end %>
+        <details class="more">
+          <summary>Cancelar ordem</summary>
+          <%= form_with url: transition_work_order_path(@work_order), class: "action-block" do %>
+            <%= hidden_field_tag :action_name, "cancelar" %>
+            <div class="field">
+              <label for="cancel_note">Por que cancelar</label>
+              <textarea name="note" id="cancel_note" style="min-height:70px" required></textarea>
+            </div>
+            <%= submit_tag "Cancelar ordem", class: "btn btn-danger" %>
+          <% end %>
+        </details>
+
+      <% else %>
+        <p class="hint">Ordem encerrada. O livro de registro é a prova final.</p>
+      <% end %>
+    </section>
+
+    <% if @handoffs.any? %>
+      <section class="card" aria-labelledby="handoffs-title">
+        <h2 id="handoffs-title">Encaminhamentos</h2>
+        <ul class="agent-list">
+          <% @handoffs.each do |handoff| %>
+            <li>
+              <div class="agent-head">
+                <span class="agent-name"><%= handoff.from_department.name %> → <%= handoff.to_department.name %></span>
+                <span class="mono-tag"><%= handoff.status_label %></span>
+              </div>
+              <p><%= handoff.reason %></p>
+              <span class="agent-tools">Contrato: <%= handoff.contract %></span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </aside>
+</div>

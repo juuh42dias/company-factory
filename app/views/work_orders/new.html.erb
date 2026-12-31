@@ -1,0 +1,77 @@
+<% content_for :title, "Nova ordem" %>
+<% content_for :crumb, safe_join([ link_to("Ordens", work_orders_path), " / nova" ]) %>
+
+<header class="masthead">
+  <h1>Abrir uma ordem de serviço</h1>
+  <p class="lede">Descreva o problema e o que conta como pronto. Se você não escolher o departamento, o <strong>Chefe de Gabinete</strong> faz a triagem pelos sinais do pedido e explica o encaminhamento no livro de registro.</p>
+</header>
+
+<%= form_with model: @work_order, url: work_orders_path, class: "form" do |f| %>
+  <% if @work_order.errors.any? %>
+    <div class="flash flash-alert" role="alert" style="border:1px solid #e0bdb5">
+      <%= @work_order.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <label for="work_order_title">Título</label>
+    <input type="text" name="work_order[title]" id="work_order_title" value="<%= @work_order.title %>" required maxlength="140" placeholder="Ex.: Renovar certificado TLS do portal do cliente">
+  </div>
+
+  <div class="field">
+    <label for="work_order_description">Pedido</label>
+    <textarea name="work_order[description]" id="work_order_description" required placeholder="O que precisa ser feito, por que agora e o que já se sabe."><%= @work_order.description %></textarea>
+    <span class="help">Texto livre. A triagem lê título e pedido para achar o departamento dono.</span>
+  </div>
+
+  <div class="field">
+    <label for="work_order_acceptance_criteria">Critério de aceite</label>
+    <textarea name="work_order[acceptance_criteria]" id="work_order_acceptance_criteria" style="min-height:70px" placeholder="O que precisa ser verdade para a ordem ser considerada pronta."><%= @work_order.acceptance_criteria %></textarea>
+  </div>
+
+  <div class="field-row-3">
+    <div class="field">
+      <label for="work_order_requester">Quem pede</label>
+      <input type="text" name="work_order[requester]" id="work_order_requester" value="<%= @work_order.requester.presence || "Diretoria" %>">
+    </div>
+    <div class="field">
+      <label for="work_order_priority">Prioridade</label>
+      <select name="work_order[priority]" id="work_order_priority">
+        <% WorkOrder::PRIORITIES.each do |key, label| %>
+          <option value="<%= key %>" <%= "selected" if @work_order.priority == key %>><%= label %></option>
+        <% end %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="work_order_due_on">Prazo (opcional)</label>
+      <input type="date" name="work_order[due_on]" id="work_order_due_on" value="<%= @work_order.due_on %>">
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="work_order_department_code">Departamento dono</label>
+      <select name="work_order[department_code]" id="work_order_department_code">
+        <option value="">Triagem automática pela Diretoria</option>
+        <% @departments.each do |department| %>
+          <option value="<%= department.code %>"><%= department.name %> (<%= department.code %>)</option>
+        <% end %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="work_order_gate">Porteira humana</label>
+      <select name="work_order[gate]" id="work_order_gate">
+        <option value="">Nenhuma</option>
+        <% WorkOrder::GATES.each do |key, label| %>
+          <option value="<%= key %>"><%= label %></option>
+        <% end %>
+      </select>
+      <span class="help">Marque se a ordem envolve dinheiro, contrato, pessoas, acesso, produção ou comunicação externa.</span>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <%= f.submit "Abrir ordem e encaminhar", class: "btn" %>
+    <%= link_to "Cancelar", work_orders_path, class: "btn btn-ghost" %>
+  </div>
+<% end %>

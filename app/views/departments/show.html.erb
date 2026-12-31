@@ -1,0 +1,97 @@
+<% content_for :title, @department.name %>
+<% content_for :crumb, safe_join([ link_to("Departamentos", departments_path), " / #{@department.code}" ]) %>
+
+<header class="dept-head">
+  <span class="code"><%= @department.code %> · <%= @department.erp_module %></span>
+  <h1><%= @department.name %></h1>
+  <div class="dept-meta">
+    <%= autonomy_tag(@department.autonomy_level) %>
+    <span class="mono-tag"><%= @department.macro_label %></span>
+    <span class="mono-tag"><%= pluralize(@agents.size, "agente", plural: "agentes") %></span>
+    <span class="mono-tag"><%= pluralize(@work_orders.open_orders.size, "ordem aberta", plural: "ordens abertas") %></span>
+  </div>
+  <p class="lede"><%= @department.purpose %></p>
+</header>
+
+<div class="split">
+  <div class="stack">
+    <section aria-labelledby="charter-title">
+      <div class="section-head">
+        <h2 id="charter-title">Estatuto</h2>
+        <p>config/company/departments/<%= @department.code %>.md</p>
+      </div>
+      <div class="prose"><%= @charter %></div>
+    </section>
+
+    <section aria-labelledby="orders-title">
+      <div class="section-head">
+        <h2 id="orders-title">Ordens do departamento</h2>
+        <p><%= link_to "Abrir nova ordem", new_work_order_path(department_code: @department.code), style: "color:var(--ink)" %></p>
+      </div>
+      <% if @work_orders.any? %>
+        <%= render "shared/order_table", work_orders: @work_orders, show_department: false, show_owner: true %>
+      <% else %>
+        <p class="empty">Nenhuma ordem passou por aqui ainda. <%= link_to "Abrir a primeira ordem", new_work_order_path(department_code: @department.code) %>.</p>
+      <% end %>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card" aria-labelledby="agents-title">
+      <h2 id="agents-title">Agentes do departamento</h2>
+      <ul class="agent-list">
+        <% @agents.each do |agent| %>
+          <li>
+            <div class="agent-head">
+              <span class="agent-name"><%= agent.name %></span>
+              <span>
+                <% if agent == @agents.first %><span class="agent-lead">Líder</span><% end %>
+                <%= autonomy_tag(agent.autonomy_level) %>
+              </span>
+            </div>
+            <p><%= agent.mission %></p>
+            <span class="agent-tools"><%= agent.tools.map { |t| t.to_s.tr("_", " ") }.join(" · ") %> · modelo: <%= agent.model_tier_label %></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="kpi-title">
+      <h2 id="kpi-title">Indicadores do estatuto</h2>
+      <ul class="kpi-list">
+        <% @department.kpis.each do |kpi| %>
+          <li><%= kpi %></li>
+        <% end %>
+      </ul>
+      <p class="hint" style="margin-top:10px">Indicadores são definidos no estatuto; a medição ainda é manual neste primeiro recorte.</p>
+    </section>
+
+    <% if @incoming.any? || @outgoing.any? %>
+      <section class="card" aria-labelledby="handoffs-title">
+        <h2 id="handoffs-title">Encaminhamentos</h2>
+        <ul class="agent-list">
+          <% @incoming.each do |handoff| %>
+            <li>
+              <div class="agent-head">
+                <span class="agent-name">Recebe de <%= handoff.from_department.name %></span>
+                <span class="mono-tag"><%= handoff.status_label %></span>
+              </div>
+              <p><%= handoff.reason %></p>
+              <span class="agent-tools"><%= link_to handoff.work_order.code, work_order_path(handoff.work_order), class: "order-ref" %></span>
+            </li>
+          <% end %>
+          <% @outgoing.each do |handoff| %>
+            <li>
+              <div class="agent-head">
+                <span class="agent-name">Envia para <%= handoff.to_department.name %></span>
+                <span class="mono-tag"><%= handoff.status_label %></span>
+              </div>
+              <p><%= handoff.reason %></p>
+              <span class="agent-tools"><%= link_to handoff.work_order.code, work_order_path(handoff.work_order), class: "order-ref" %></span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </aside>
+</div>

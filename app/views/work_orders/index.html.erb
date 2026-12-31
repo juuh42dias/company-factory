@@ -1,0 +1,27 @@
+<% content_for :title, "Ordens" %>
+<% content_for :crumb, "Ordens de serviço" %>
+
+<header class="masthead">
+  <h1>Ordens de serviço</h1>
+  <p class="lede">Tudo o que a empresa está fazendo passa por aqui: cada ordem tem dono, critério de aceite, prova e — quando envolve dinheiro, contrato, pessoas ou o mundo externo — uma porteira humana.</p>
+</header>
+
+<div class="section-head" style="margin-bottom:0">
+  <div class="filters" aria-label="Filtrar por status">
+    <span class="filters-label">Status</span>
+    <%= link_to "Todas (#{@counts.values.sum})", work_orders_path(departamento: @department&.code), class: ("active" if @status.nil?) %>
+    <% WorkOrder::STATUSES.each do |key, label| %>
+      <%= link_to "#{label} (#{@counts[key].to_i})", work_orders_path(status: key, departamento: @department&.code), class: ("active" if @status == key) %>
+    <% end %>
+  </div>
+  <%= link_to "Abrir nova ordem", new_work_order_path, class: "btn" %>
+</div>
+
+<%= form_with url: work_orders_path, method: :get, class: "filters", style: "margin-top:10px" do %>
+  <span class="filters-label">Departamento</span>
+  <%= select_tag :departamento, options_for_select([ [ "Todos os departamentos", "" ] ] + @departments.map { |d| [ d.name, d.code ] }, @department&.code), "aria-label": "Filtrar por departamento" %>
+  <%= hidden_field_tag :status, @status if @status %>
+  <%= submit_tag "Filtrar", class: "btn btn-ghost", style: "min-height:32px;padding:4px 12px" %>
+<% end %>
+
+<%= render "shared/order_table", work_orders: @work_orders, show_department: true, show_owner: true %>
