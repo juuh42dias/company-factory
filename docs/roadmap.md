@@ -4,14 +4,15 @@ O primeiro recorte entrega a **empresa como estrutura**: organograma de ERP, est
 
 ## Fase 0 — Organograma e protocolo (este repositório)
 
-- [x] 13 departamentos mapeados a módulos de ERP, 49 agentes, 13 estatutos em Markdown.
+- [x] 13 departamentos mapeados a módulos de ERP, 51 agentes, 13 estatutos em Markdown.
+- [x] Máquina de vendas do Comercial adaptada do sales-machine-scaffold: 6 estágios, 2 faixas, 3 loops, livro de fatos, auditoria de valor e porteira `promessa`.
 - [x] Ordem de serviço com estados, critério de aceite, prioridade, prazo e porteira.
 - [x] Transições guardadas por `Company::WorkOrders::Transition`: prova obrigatória, aprovação nomeada, justificativa em porteira aberta.
 - [x] Livro de registro por ordem e feed de últimos despachos no painel.
 - [x] Triagem determinística e explicável por sinais (`config/company/routing.yml`).
 - [x] Painel com organograma, pulso, fila de protocolo e despachos.
 - [x] Encaminhamentos (handoffs) com contrato mínimo.
-- [x] 32 testes, RuboCop, Brakeman e CI.
+- [x] 43 testes, RuboCop, Brakeman e CI.
 
 ## Fase 1 — Motor de execução dos agentes
 
@@ -39,6 +40,7 @@ Portar a esteira de seis estações do [Fábrica Lab](https://github.com/juuh42d
 
 Cada departamento ganha as ferramentas que o estatuto já declara.
 
+- [ ] Comercial: confirmar a promessa central com a Diretoria e gerar proposta a partir do livro de fatos, do registro de lacunas e das opções A/B/C; operador rodando o spec da máquina em rotina diária.
 - [ ] Finanças: contas a pagar/receber em sandbox, conciliação e faturamento — pagamento sempre em porteira `despesa`.
 - [ ] Suprimentos: mapa de cotações com comparação e recomendação; contrato em porteira `contrato`.
 - [ ] Pessoas: vaga, triagem e folha (porteira `pessoas`).

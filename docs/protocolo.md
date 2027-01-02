@@ -46,6 +46,7 @@ justificativa no registro:
 | `despesa` | Qualquer saída de caixa: pagamento, compra, verba de mídia. |
 | `contrato` | Assinatura ou renovação de contrato com cliente ou fornecedor. |
 | `comunicacao_externa` | Publicação, comunicado a cliente, resposta a titular ou órgão. |
+| `promessa` | Qualquer afirmação comercial externa (landing, campanha, proposta) sem fato rastreado no livro de fatos. |
 | `acesso` | Concessão de acesso a sistema, ambiente ou dado sensível. |
 | `pessoas` | Admissão, demissão, folha ou movimento salarial. |
 | `producao` | Mudança em ambiente de produção. |

@@ -1,0 +1,250 @@
+<% content_for :title, "Máquina de vendas" %>
+<% content_for :crumb, safe_join([ link_to("Departamentos", departments_path), " / ", link_to(@department.name, department_path(@department)), " / máquina de vendas" ]) %>
+
+<header class="slip-head">
+  <div class="eyebrow">
+    <%= link_to "← Comercial", department_path(@department) %>
+    <span>com · máquina de vendas</span>
+  </div>
+  <h1>Seis estágios, duas faixas e três loops</h1>
+  <p class="lede">
+    O Comercial não trabalha por intenção: cada estágio tem um evento de entrada, um de saída e uma métrica.
+    A divisão em faixas é interna — a página do cliente nunca mostra faixa. O time entra no sinal de compra,
+    não no formulário preenchido.
+  </p>
+  <div class="slip-tags">
+    <span class="mono-tag"><%= @stages.size %> estágios</span>
+    <span class="mono-tag"><%= @lanes.size %> faixas</span>
+    <span class="mono-tag"><%= @loops.size %> loops</span>
+    <span class="mono-tag"><%= @facts.size %> fatos rastreados</span>
+    <% if @pending_facts.any? %>
+      <span class="stamp st-revisao"><%= @pending_facts.size %> a confirmar</span>
+    <% else %>
+      <span class="stamp st-concluida">livro de fatos completo</span>
+    <% end %>
+  </div>
+</header>
+
+<% unless @machine.confirmed? %>
+  <section class="gate-banner" role="status" aria-labelledby="gate-title">
+    <div>
+      <p class="mono-label">Porteira de promessa comercial</p>
+      <h2 id="gate-title">A palavra do comprador está [a confirmar]</h2>
+      <p>
+        <%= @machine.core_value[:note] %>
+        Enquanto a Diretoria não confirmar, landing, artigo e campanha ficam parados nesta porteira —
+        e qualquer afirmação sem fato aponta para <strong>[a confirmar]</strong>, nunca para uma invenção.
+      </p>
+    </div>
+    <%= link_to "Abrir ordem de confirmação",
+                new_work_order_path(
+                  title: "Confirmar a palavra do comprador da oferta",
+                  description: "A Diretoria precisa confirmar, na palavra do comprador, o que a empresa vende. " \
+                               "Sem isso, nenhum texto externo sai: a porteira de promessa comercial fica fechada.",
+                  gate: "promessa",
+                  acceptance_criteria: "Palavra do comprador confirmada e registrada em config/company/sales-machine.yml " \
+                                       "(core_value.confirmed_by_owner = true), com o motivo da escolha."
+                ),
+                class: "btn" %>
+  </section>
+<% end %>
+
+<section aria-labelledby="stages-title">
+  <div class="section-head">
+    <h2 id="stages-title">A linha de estágios</h2>
+    <p>estágio é evento mensurável, não intenção</p>
+  </div>
+  <ol class="pipeline">
+    <% @stages.each do |stage| %>
+      <li class="stage">
+        <span class="stage-num"><%= stage[:number] %></span>
+        <span class="stage-name"><%= stage[:name] %></span>
+        <dl class="stage-facts">
+          <dt>Entrada</dt>
+          <dd><%= stage[:entry] %></dd>
+          <dt>Saída</dt>
+          <dd><%= stage[:exit] %></dd>
+          <dt>Métrica</dt>
+          <dd><%= stage[:metric] %></dd>
+          <dt>Entrega de valor</dt>
+          <dd><%= stage[:delivers] %></dd>
+        </dl>
+      </li>
+    <% end %>
+  </ol>
+</section>
+
+<section aria-labelledby="lanes-title">
+  <div class="section-head">
+    <h2 id="lanes-title">As duas faixas</h2>
+    <p>a divisão é interna; a página não mostra faixa</p>
+  </div>
+  <div class="lanes">
+    <% @lanes.each do |lane| %>
+      <article class="lane">
+        <h3><%= lane[:label] %></h3>
+        <p class="lane-note"><%= lane[:note] %></p>
+        <p class="lane-signal">
+          <span class="mono-label">Sinal de compra</span>
+          <%= lane[:buying_signal] %>
+        </p>
+      </article>
+    <% end %>
+  </div>
+</section>
+
+<section aria-labelledby="loops-title">
+  <div class="section-head">
+    <h2 id="loops-title">Loops que fecham</h2>
+    <p>o resultado de um cliente traz o próximo</p>
+  </div>
+  <ol class="loops">
+    <% @loops.each do |loop| %>
+      <li class="loop">
+        <div class="loop-head">
+          <h3><%= loop[:name] %></h3>
+          <span class="mono-tag">dono: <%= loop[:owner] %></span>
+        </div>
+        <p class="loop-closes"><%= loop[:closes] %></p>
+        <ol class="loop-steps">
+          <% loop[:steps].each do |step| %>
+            <li><%= step %></li>
+          <% end %>
+        </ol>
+        <p class="loop-metric"><span class="mono-label">Métrica</span> <%= loop[:metric] %></p>
+      </li>
+    <% end %>
+  </ol>
+</section>
+
+<section aria-labelledby="personas-title">
+  <div class="section-head">
+    <h2 id="personas-title">Personas e o trabalho a fazer</h2>
+    <p>cada artigo fala com uma persona e um problema</p>
+  </div>
+  <div class="table-wrap">
+    <table class="registry">
+      <thead>
+        <tr>
+          <th scope="col">Persona</th>
+          <th scope="col">Trabalho a fazer</th>
+          <th scope="col">O que perde hoje</th>
+          <th scope="col">Faixa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @machine.personas.each do |persona| %>
+          <tr>
+            <td class="title-cell"><%= persona[:name] %></td>
+            <td><%= persona[:job] %></td>
+            <td><%= persona[:pain] %></td>
+            <td><span class="mono-tag"><%= persona[:lane] %></span></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="split">
+  <section aria-labelledby="never-title">
+    <div class="section-head">
+      <h2 id="never-title">O que nunca dizemos</h2>
+      <p>regra dura da auditoria de valor</p>
+    </div>
+    <ul class="rules-list rules-never">
+      <% @machine.never_say.each do |rule| %>
+        <li><%= rule %></li>
+      <% end %>
+    </ul>
+
+    <div class="section-head" style="margin-top: 28px">
+      <h2 id="instead-title">Dizemos em vez disso</h2>
+      <p>o fato ocupa o lugar do adjetivo</p>
+    </div>
+    <dl class="facts say-instead">
+      <% @machine.say_instead.each do |pair| %>
+        <dt><%= pair[:avoid] %></dt>
+        <dd><%= pair[:use] %></dd>
+      <% end %>
+    </dl>
+  </section>
+
+  <aside aria-labelledby="operator-title">
+    <section class="card">
+      <h2 id="operator-title">Como o agente opera</h2>
+      <p class="hint"><strong><%= @machine.operator[:agent] %></strong></p>
+      <p class="hint" style="margin-top: 8px"><%= @machine.operator[:cadence] %></p>
+      <p class="hint" style="margin-top: 8px"><span class="mono-label">Para em</span> <%= @machine.operator[:stops_for] %></p>
+      <h3 style="font-size: 14.5px; margin-top: 16px">Saídas do operador</h3>
+      <ul class="kpi-list">
+        <% @machine.operator[:outputs].each do |output| %>
+          <li><%= output %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Porteiras de revisão</h2>
+      <ul class="kpi-list">
+        <% @machine.review_gates.each do |gate| %>
+          <li><%= gate %></li>
+        <% end %>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<section aria-labelledby="facts-title">
+  <div class="section-head">
+    <h2 id="facts-title">Livro de fatos</h2>
+    <p>toda afirmação externa aponta para uma destas linhas</p>
+  </div>
+  <div class="table-wrap">
+    <table class="registry">
+      <thead>
+        <tr>
+          <th scope="col">Fato</th>
+          <th scope="col">Afirmação</th>
+          <th scope="col">Fonte</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @facts.each do |fact| %>
+          <tr>
+            <td class="code"><%= fact[:id] %></td>
+            <td class="title-cell"><%= fact[:claim] %></td>
+            <td><code class="fact-source"><%= fact[:source] %></code></td>
+            <td>
+              <% case fact[:status] %>
+              <% when "live" %>
+                <span class="stamp st-concluida">No ar</span>
+              <% when "to_confirm" %>
+                <span class="stamp st-revisao">A confirmar</span>
+              <% else %>
+                <span class="stamp st-aberta">Interno</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint" style="margin-top: 10px">
+    Interno = verdadeiro, mas não vai para fora. A confirmar = não pode ser publicado até virar fato com fonte.
+    Fonte: <code class="fact-source">config/company/sales-machine.yml</code>.
+  </p>
+</section>
+
+<section aria-labelledby="orders-title">
+  <div class="section-head">
+    <h2 id="orders-title">Ordens abertas do Comercial</h2>
+    <p><%= link_to "Abrir nova ordem", new_work_order_path(department_code: "com"), style: "color:var(--ink)" %></p>
+  </div>
+  <% if @orders.open_orders.any? %>
+    <%= render "shared/order_table", work_orders: @orders.open_orders.to_a, show_department: false, show_owner: true %>
+  <% else %>
+    <p class="empty">Nenhuma ordem aberta. A máquina está parada até a promessa ser confirmada.</p>
+  <% end %>
+</section>

@@ -19,6 +19,7 @@ class WorkOrder < ApplicationRecord
     "despesa" => "Despesa",
     "contrato" => "Contrato",
     "comunicacao_externa" => "Comunicação externa",
+    "promessa" => "Promessa comercial",
     "acesso" => "Acesso sensível",
     "pessoas" => "Pessoas e folha",
     "producao" => "Produção"

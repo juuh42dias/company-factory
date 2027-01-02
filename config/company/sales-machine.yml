@@ -1,0 +1,186 @@
+# Máquina de vendas do Comercial.
+#
+# Método adaptado do sales-machine-scaffold (github.com/devton/sales-machine-scaffold),
+# reescrito para o protocolo da Company Factory: estágios como eventos mensuráveis,
+# duas faixas, sinais de compra, loops que fecham, livro de fatos e auditoria de valor.
+# O scaffold não declara licença; aqui ficou o método, não o texto.
+#
+# Regra de ouro: só se diz o que é verdade. Toda afirmação externa aponta para um
+# fato do livro abaixo; o que não foi confirmado fica marcado [a confirmar] e para
+# na porteira de promessa comercial.
+
+product:
+  name: "Fábrica de Software · Company Factory"
+  category: "desenvolvimento de software sob medida"
+  core_value:
+    word: "[a confirmar]"
+    note: "A palavra do comprador para o que ele paga ainda não foi confirmada pela Diretoria. Nenhum texto externo sai antes."
+    delivered_by: "o Desenvolvimento (Software Factory), com Q.A. cético e deploy com porteira humana"
+    confirmed_by_owner: false
+  promise: "Software sob medida que chega a produção com prova: escopo, testes e deploy registrados na mesma ordem de serviço."
+
+language: "pt-BR"
+
+lanes:
+  - id: diagnostico
+    label: "Diagnóstico — sem o time"
+    buying_signal: "Diagnóstico concluído com escopo de um release e três ou mais restrições declaradas."
+    enters_at: "02"
+    note: "O prospect faz sozinho; o time entra só quando o sinal aparece."
+  - id: assistida
+    label: "Assistida — com o time"
+    buying_signal: "Problema e orçamento declarados, patrocinador nomeado e opção A da proposta validada."
+    enters_at: "02"
+    note: "Proposta aplicada ao negócio do prospect, opções A/B/C e piloto antes da primeira cobrança."
+
+personas:
+  - id: diretor-operacoes
+    name: "Diretor(a) de Operações"
+    job: "Colocar uma entrega de software no ar sem perder prazo nem ficar sem prova do que foi feito."
+    pain: "Cada release atrasa e ninguém sabe dizer o que foi testado, por quem e com qual evidência."
+    lane: assistida
+  - id: tech-lead
+    name: "Tech Lead de Produto"
+    job: "Aumentar a capacidade de entrega sem contratar um time inteiro."
+    pain: "Fila de pedidos pequenos que nunca cabem no roadmap e sempre voltam como bug."
+    lane: diagnostico
+
+stages:
+  - number: "01"
+    id: feed
+    name: "Alimentar"
+    entry: "Peça publicada (artigo, nota de versão, caso) com cada afirmação rastreada no livro de fatos."
+    exit: "A persona certa reconhece o próprio problema e procura o próximo passo."
+    metric: "Sessões qualificadas por persona / mês."
+    delivers: "Prova de que o problema existe e de que a empresa sabe resolvê-lo."
+  - number: "02"
+    id: attract
+    name: "Atrair"
+    entry: "Pedido de diagnóstico com objetivo, empresa, fornecedores atuais e origem."
+    exit: "Pedido confirmado e acesso liberado — imediato no diagnóstico, após triagem na faixa assistida."
+    metric: "Pedidos de diagnóstico por 100 sessões qualificadas."
+    delivers: "Um caminho claro de entrada, sem formulário que ninguém lê."
+  - number: "03"
+    id: activate
+    name: "Ativar"
+    entry: "Acesso ao diagnóstico ou a uma amostra do processo da fábrica."
+    exit: "Primeiro valor entregue: relatório de diagnóstico ou escopo de um release na mão do prospect."
+    metric: "Ativação em até 7 dias (%)."
+    delivers: "O prospect vê o próprio problema recortado, não uma lista de funcionalidades."
+  - number: "04"
+    id: qualify
+    name: "Qualificar"
+    entry: "Primeiro valor entregue, uma vez por faixa."
+    exit: "Sinal de compra da faixa registrado no livro da ordem."
+    metric: "Qualificados por 100 ativados, por faixa."
+    delivers: "Critério objetivo para o time entrar — uso real, não formulário preenchido."
+  - number: "05"
+    id: convert
+    name: "Converter"
+    entry: "Sinal de compra registrado."
+    exit: "Primeira cobrança de piloto aprovada; contrato em porteira humana."
+    metric: "Sinal → proposta → opção validada → piloto → primeira cobrança."
+    delivers: "O negócio do prospect funcionando na proposta, com opções e o que ainda falta."
+  - number: "06"
+    id: feedback
+    name: "Retroalimentar"
+    entry: "Entrega concluída com prova e cliente com resultado medido."
+    exit: "Caso, indicação ou lacuna de proposta volta ao estágio 01 e gera novo pedido."
+    metric: "Novos pedidos por coorte de clientes ativos / mês, por loop."
+    delivers: "Crescimento que se fecha: o resultado de um cliente traz o próximo."
+
+loops:
+  - id: casos
+    name: "Casos"
+    closes: "Entrega concluída com prova → caso anonimizado → artigo com fato rastreado → novo diagnóstico."
+    steps:
+      - "Entrega concluída com prova registrada na ordem."
+      - "Caso escrito por Marketing sem nome de cliente nem número não confirmado."
+      - "Artigo publicado com cada afirmação apontando para um fato."
+      - "Novo pedido de diagnóstico com a origem registrada."
+    owner: "mkt"
+    metric: "Pedidos de diagnóstico por coorte de clientes ativos / mês."
+  - id: indicacoes
+    name: "Indicações"
+    closes: "Cliente com resultado → convite a um par → par entra pelo diagnóstico → também indica."
+    steps:
+      - "Cliente com resultado medido e prova registrada."
+      - "Convite feito por Atendimento, com autorização do cliente."
+      - "Indicado entra pelo diagnóstico com o contexto do par."
+      - "Indicado conclui o primeiro release e vira novo cliente."
+    owner: "atd"
+    metric: "Pedidos vindos de indicação / mês."
+  - id: propostas
+    name: "Propostas"
+    closes: "Proposta lista lacunas → Produto constrói a peça genérica → próxima proposta já mostra pronto."
+    steps:
+      - "Proposta registra cada lacuna com o motivo e o prospect que a pediu."
+      - "Produto prioriza a lacuna mais pedida e a constrói como peça genérica."
+      - "Próxima proposta mostra a peça como 'já existe'."
+      - "Opção A fica menor e mais prospect aceita o piloto."
+    owner: "prd"
+    metric: "Parte da proposta marcada 'já existe' / propostas validadas."
+
+never_say:
+  - "Preço ou prazo fechado antes do diagnóstico."
+  - "Nome de cliente sem autorização escrita."
+  - "Recurso não lançado apresentado como disponível."
+  - "Garantia de resultado, prazo ou economia."
+  - "Palavra inflada sem fato que a prove (completo, robusto, revolucionário, líder)."
+
+say_instead:
+  - avoid: "completo"
+    use: "com as etapas X e Y registradas na ordem"
+  - avoid: "robusto"
+    use: "testado nos cenários A e B, com checks verdes"
+  - avoid: "revolucionário"
+    use: "reduz o retrabalho de Q.A. em N% (fato F-04, a confirmar)"
+  - avoid: "líder de mercado"
+    use: "atende N clientes com entrega registrada (fato a confirmar)"
+
+internal_only:
+  - "Margem por contrato e desconto máximo."
+  - "Capacidade ociosa do time e custo por release."
+  - "Taxa de retrabalho do Q.A. e incidentes por cliente."
+  - "Lista de prospects e estágio de cada um."
+
+facts:
+  - id: "F-01"
+    claim: "Toda ordem concluída tem prova registrada (execução + checks)."
+    source: "app/services/company/work_orders/transition.rb"
+    status: live
+  - id: "F-02"
+    claim: "Nenhuma entrega vai a produção sem aprovação humana nomeada."
+    source: "config/company/departments/dev.md"
+    status: live
+  - id: "F-03"
+    claim: "A empresa publica um relatório de diagnóstico com escopo de release em até 7 dias."
+    source: "[a confirmar]"
+    status: to_confirm
+  - id: "F-04"
+    claim: "O Q.A. cético reduz retrabalho em N% (número ainda não medido)."
+    source: "[a confirmar]"
+    status: to_confirm
+  - id: "F-05"
+    claim: "A esteira tem seis estações, da abertura da ordem ao deploy com porteira."
+    source: "config/company/departments/dev.md"
+    status: live
+
+audit:
+  rule: "Toda peça externa passa por auditoria de valor: fato rastreado, regra de nunca dizer, elementos de valor e próximo passo único."
+  verdicts: [ "PASS", "FIX" ]
+
+review_gates:
+  - "Afirmação sem fato aponta para [a confirmar] e não é publicada."
+  - "Preço, prazo e desconto não aparecem em texto externo."
+  - "Peça com nome de cliente exige autorização registrada."
+  - "Toda peça termina em um único próximo passo."
+
+operator:
+  agent: "com-machine"
+  cadence: "Diário às 9h: sinais de compra do dia, propostas paradas e pedidos sem resposta. Semanal: conversão e tempo entre estágios, loops e lacunas mais pedidas."
+  stops_for: "Publicação externa, preço, contrato, proposta enviada e qualquer afirmação sem fato."
+  outputs:
+    - "Resumo do funil por faixa no livro da Diretoria."
+    - "Lista de lacunas de proposta para Produto."
+    - "Alertas de peça sem fato rastreado para o Auditor de Valor."

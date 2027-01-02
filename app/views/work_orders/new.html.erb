@@ -54,7 +54,7 @@
       <select name="work_order[department_code]" id="work_order_department_code">
         <option value="">Triagem automática pela Diretoria</option>
         <% @departments.each do |department| %>
-          <option value="<%= department.code %>"><%= department.name %> (<%= department.code %>)</option>
+          <option value="<%= department.code %>" <%= "selected" if @selected_department == department.code %>><%= department.name %> (<%= department.code %>)</option>
         <% end %>
       </select>
     </div>
@@ -63,7 +63,7 @@
       <select name="work_order[gate]" id="work_order_gate">
         <option value="">Nenhuma</option>
         <% WorkOrder::GATES.each do |key, label| %>
-          <option value="<%= key %>"><%= label %></option>
+          <option value="<%= key %>" <%= "selected" if @work_order.gate == key %>><%= label %></option>
         <% end %>
       </select>
       <span class="help">Marque se a ordem envolve dinheiro, contrato, pessoas, acesso, produção ou comunicação externa.</span>

@@ -119,40 +119,54 @@
 - code: com
   name: Comercial
   macro_process: receita
-  erp_module: CRM · Vendas
+  erp_module: CRM · Vendas e máquina de vendas
   autonomy_level: 1
   purpose: >-
-    Converte demanda em pedidos: qualifica, propõe, negocia e fecha, com handoff
-    limpo do escopo para a Entrega e das condições para Finanças.
+    Opera a máquina de vendas: seis estágios mensuráveis, duas faixas, sinal de
+    compra antes de o time entrar, proposta aplicada ao negócio do prospect e
+    nenhuma afirmação externa sem fato rastreado.
   kpis:
-    - "Propostas enviadas / fechadas"
-    - "Ciclo de venda (dias)"
-    - "Handoffs aceitos por Entrega e Finanças (%)"
+    - "Pedidos de diagnóstico por 100 sessões qualificadas"
+    - "Sinal → proposta → opção validada → piloto (%)"
+    - "Peças externas reprovadas na auditoria de valor (n)"
+    - "Novos pedidos por coorte de clientes ativos (n), por loop"
   agents:
+    - key: com-posicionamento
+      name: Estrategista de Posicionamento
+      mission: Nomeia o que realmente se vende na palavra do comprador, escolhe personas e escreve o que nunca dizemos; a confirmação é da Diretoria.
+      tools: [livro_de_fatos, posicionamento, personas]
+      autonomy_level: 1
+      model_tier: raciocinio
     - key: com-sdr
       name: Pré-vendas (SDR)
-      mission: Qualifica oportunidades com critério e agenda conversas; não promete escopo nem preço.
-      tools: [crm, cadencia, enriquecimento]
+      mission: "Conduz o estágio de atração: qualifica o pedido de diagnóstico, registra objetivo, empresa, fornecedores e origem."
+      tools: [diagnostico, crm, cadencia]
       autonomy_level: 1
       model_tier: rapido
     - key: com-executivo
       name: Executivo(a) de Contas
-      mission: Conduz a negociação, monta a proposta e fecha dentro da alçada de desconto aprovada.
+      mission: Converte o sinal de compra em proposta e fechamento, dentro da alçada de desconto aprovada.
       tools: [crm, proposta, desconto]
       autonomy_level: 1
       model_tier: raciocinio
-    - key: com-solucoes
-      name: Arquiteto(a) de Soluções Comerciais
-      mission: Traduz o problema do cliente em escopo e estimativa junto com o Desenvolvimento.
-      tools: [crm, estimativas, handoff]
+    - key: com-propostas
+      name: Arquiteto(a) de Propostas
+      mission: Aplica o produto ao negócio de um prospect sob a marca dele, com opções A/B/C, o que já existe e as lacunas que viram pedido para Produto.
+      tools: [proposta, canvas, lacunas]
       autonomy_level: 1
       model_tier: equilibrio
-    - key: com-ops
-      name: Analista de Operações de Vendas
-      mission: Mantém o funil, o forecast e a higiene dos dados do CRM.
-      tools: [crm, relatorios]
+    - key: com-machine
+      name: Operador(a) da Máquina de Vendas
+      mission: "Roda o spec da máquina: sinais de compra do dia, conversão e tempo entre estágios, loops e lacunas; para em toda publicação, preço e contrato."
+      tools: [funil, sinais_de_compra, loops, crm]
       autonomy_level: 2
-      model_tier: rapido
+      model_tier: equilibrio
+    - key: com-valor
+      name: Auditor(a) de Valor
+      mission: Audita peça externa contra o livro de fatos e as regras de nunca dizer; cada achado cita o texto e a correção.
+      tools: [livro_de_fatos, auditoria_de_valor, copy]
+      autonomy_level: 2
+      model_tier: raciocinio
 
 - code: mkt
   name: Marketing

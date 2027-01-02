@@ -13,6 +13,17 @@
   <p class="lede"><%= @department.purpose %></p>
 </header>
 
+<% if @department.code == "com" %>
+  <section class="machine-invite" aria-labelledby="machine-invite-title">
+    <div>
+      <p class="mono-label">Máquina de vendas · saída do Comercial</p>
+      <h2 id="machine-invite-title">Seis estágios, duas faixas e três loops</h2>
+      <p>Alimentar → Atrair → Ativar → Qualificar → Converter → Retroalimentar, com sinal de compra por faixa, livro de fatos e auditoria de valor antes de qualquer texto externo.</p>
+    </div>
+    <%= link_to "Abrir a máquina de vendas", department_sales_machine_path(@department), class: "btn" %>
+  </section>
+<% end %>
+
 <div class="split">
   <div class="stack">
     <section aria-labelledby="charter-title">

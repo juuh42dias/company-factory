@@ -3,6 +3,7 @@ Rails.application.routes.draw do
 
   get "departamentos", to: "departments#index", as: :departments
   get "departamentos/:code", to: "departments#show", as: :department
+  get "departamentos/:code/maquina-de-vendas", to: "sales_machines#show", as: :department_sales_machine
 
   get "ordens", to: "work_orders#index", as: :work_orders
   get "ordens/nova", to: "work_orders#new", as: :new_work_order

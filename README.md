@@ -19,12 +19,13 @@ Uma **empresa de agentes de IA organizada como uma empresa de verdade**: departa
 
 A Software Factory resolve o **como** uma ordem vira software. A Company Factory resolve a **empresa em volta**: quem pede, quem aprova, quem entrega, quem audita, o que é porteira humana e o que fica registrado no livro.
 
-- **Organograma baseado em ERP clássico.** Treze departamentos, cada um mapeado ao módulo de ERP correspondente (CRM, FI/CO, MM, HCM, PLM, QM, GRC, IT/Basis…), com 49 agentes especializados e um estatuto em Markdown por departamento.
+- **Organograma baseado em ERP clássico.** Treze departamentos, cada um mapeado ao módulo de ERP correspondente (CRM, FI/CO, MM, HCM, PLM, QM, GRC, IT/Basis…), com 51 agentes especializados e um estatuto em Markdown por departamento.
 - **Ordem de serviço como unidade de trabalho.** Toda entrega tem código (`OS-0001`…), dono, critério de aceite, prioridade, porteira e um livro de registro com cada despacho.
 - **Porteiras humanas explícitas.** Dinheiro, contrato, pessoas, acesso sensível, produção e comunicação externa só concluem com **nome humano e justificativa** registrados.
 - **Sem prova, sem entrega.** Nenhuma ordem vai para revisão sem evidência de execução e checks; nenhuma conclusão acontece sem aprovação nomeada.
 - **Triagem explicável.** O Chefe de Gabinete da Diretoria pontua o pedido pelos sinais de `config/company/routing.yml`, escolhe o departamento dono e **mostra quais sinais pesaram**. Sem sinal suficiente, a ordem fica na Diretoria para triagem humana.
 - **Encaminhamento com contrato.** Quando o trabalho muda de dono, o handoff registra entrada, saída esperada, aceite e prazo.
+- **Comercial com máquina de vendas.** Seis estágios mensuráveis (Alimentar → Atrair → Ativar → Qualificar → Converter → Retroalimentar), duas faixas, sinal de compra, loops que fecham, livro de fatos e auditoria de valor — adaptados do [sales-machine-scaffold](https://github.com/devton/sales-machine-scaffold).
 
 ## Organograma
 
@@ -33,7 +34,7 @@ Os três macroprocessos são os mesmos de qualquer ERP: **Receita**, **Entrega**
 | Macro | Código | Departamento | Módulo de ERP | Autonomia | Agentes |
 | --- | --- | --- | --- | --- | --- |
 | Diretoria | `dir` | Diretoria | EPM · Planejamento e portfólio | A1 · Rascunho | 3 |
-| Receita | `com` | Comercial | CRM · Vendas | A1 · Rascunho | 4 |
+| Receita | `com` | Comercial | CRM · Vendas e máquina de vendas | A1 · Rascunho | 6 |
 | Receita | `mkt` | Marketing | CRM Marketing · Demanda e marca | A1 · Rascunho | 4 |
 | Receita | `atd` | Atendimento | CRM Service · Atendimento e Sucesso | A2 · Executa com aprovação | 4 |
 | Entrega | `prd` | Produto | PLM · Ciclo de vida do produto | A1 · Rascunho | 4 |
@@ -52,6 +53,7 @@ Cada departamento tem seu estatuto em [`config/company/departments/`](config/com
 - **Finanças** — [`fin.md`](config/company/departments/fin.md): nenhum pagamento sai sem nota, contrato e aprovação conferidos; quem pede não aprova a própria despesa.
 - **Qualidade** — [`qld.md`](config/company/departments/qld.md): auditoria independente por amostragem em qualquer departamento, com ação corretiva de causa raiz.
 - **Jurídico & Compliance** — [`jur.md`](config/company/departments/jur.md): emite parecer e sugere redação; assinar é ato humano.
+- **Comercial** — [`com.md`](config/company/departments/com.md): opera a máquina de vendas; o time entra no sinal de compra, não no formulário, e nenhuma afirmação externa existe sem fato rastreado.
 
 Os agentes de cada departamento estão em [`config/company/departments.yml`](config/company/departments.yml), com missão, ferramentas declaradas, nível de autonomia e modelo sugerido. Quem lidera o departamento é o primeiro agente da lista.
 
@@ -81,6 +83,7 @@ Cada transição vira uma linha no **livro de registro** (autor, tipo, mensagem,
 | `despesa` | Qualquer saída de caixa: pagamento, compra, verba de mídia. |
 | `contrato` | Assinatura ou renovação de contrato com cliente ou fornecedor. |
 | `comunicacao_externa` | Publicação, comunicado a cliente, resposta a titular ou órgão. |
+| `promessa` | Qualquer afirmação comercial externa sem fato rastreado no livro de fatos. |
 | `acesso` | Concessão de acesso a sistema, ambiente ou dado sensível. |
 | `pessoas` | Admissão, demissão, folha ou movimento salarial. |
 | `producao` | Mudança em ambiente de produção. |
@@ -96,12 +99,29 @@ Cada transição vira uma linha no **livro de registro** (autor, tipo, mensagem,
 
 Nenhum departamento ou agente opera em A3 neste primeiro recorte.
 
+## Setor Comercial: a máquina de vendas
+
+O Comercial foi desenhado a partir do método do [sales-machine-scaffold](https://github.com/devton/sales-machine-scaffold) (devton), reescrito para o protocolo da empresa. A fonte executável é [`config/company/sales-machine.yml`](config/company/sales-machine.yml), renderizada em `/departamentos/com/maquina-de-vendas`.
+
+- **Seis estágios como eventos mensuráveis:** Alimentar, Atrair, Ativar, Qualificar, Converter e Retroalimentar — cada um com entrada, saída, métrica e entrega de valor.
+- **Duas faixas internas:** *Diagnóstico (sem o time)* e *Assistida (com o time)*, cada uma com seu **sinal de compra**. A página do cliente nunca mostra faixa.
+- **Loops que fecham:** Casos, Indicações e Propostas — quatro passos, dono e métrica em cada um.
+- **Livro de fatos + auditoria de valor:** toda afirmação externa aponta para uma fonte; o que não foi confirmado fica `[a confirmar]` e **não é publicado**. A promessa central da oferta está `[a confirmar]`, então a **porteira `promessa`** bloqueia landing, artigo e campanha até a Diretoria confirmar — o botão na página abre a ordem de confirmação já preenchida.
+- **Seis agentes no Comercial:** Estrategista de Posicionamento, Pré-vendas (SDR), Executivo(a) de Contas, Arquiteto(a) de Propostas, Operador(a) da Máquina de Vendas e Auditor(a) de Valor.
+- **Dois fatos a confirmar (F-03 e F-04)** aparecem no livro sem fonte e derrubam a auditoria se alguém tentar usá-los em texto externo.
+- **Proveniência e adaptações:** o scaffold não declara licença, então ficou o método e não o texto. Detalhes em [`docs/maquina-de-vendas.md`](docs/maquina-de-vendas.md).
+
+<p align="center">
+  <img src="docs/screenshots/maquina-de-vendas.png" width="880" alt="Página da máquina de vendas do Comercial: porteira de promessa comercial em vermelho e a linha de seis estágios com entrada, saída, métrica e entrega de valor." />
+</p>
+
 ## Telas
 
 | Tela | O que responde |
 | --- | --- |
 | **Painel** (`/`) | O que pede decisão humana agora; pulso da companhia; organograma com ordens abertas por departamento; fila de protocolo; últimos despachos. |
-| **Departamentos** (`/departamentos`, `/departamentos/:code`) | Estatuto, agentes, autonomia, indicadores, ordens e encaminhamentos de cada setor. |
+| **Departamentos** (`/departamentos`, `/departamentos/:code`) | Estatuto, agentes, autonomia, indicadores, ordens e encaminhamentos de cada setor. No Comercial, o convite para abrir a máquina de vendas. |
+| **Máquina de vendas** (`/departamentos/com/maquina-de-vendas`) | Estágios, faixas, loops, personas, o que nunca dizemos, livro de fatos e a porteira de promessa comercial. |
 | **Ordens** (`/ordens`, `/ordens/:code`) | Fila com filtros por status e departamento; ficha da ordem, prova, livro de registro e despacho (iniciar, provar, aprovar, devolver, bloquear, cancelar). |
 | **Políticas** (`/politicas`) | O protocolo da companhia renderizado de `docs/protocolo.md`. |
 
@@ -122,7 +142,7 @@ bin/rails db:prepare db:seed
 bin/dev
 ```
 
-Acesse <http://localhost:3000>. O seed carrega os 13 departamentos, 49 agentes e 13 ordens de exemplo cobrindo todos os estados (abertas, em execução, em revisão com porteira, bloqueadas, concluída com aprovação e encaminhamentos entre Atendimento → Desenvolvimento e Comercial → Jurídico).
+Acesse <http://localhost:3000>. O seed carrega os 13 departamentos, 51 agentes e 15 ordens de exemplo cobrindo todos os estados (abertas, em execução, em revisão com porteira, bloqueadas, concluída com aprovação, a confirmação da promessa comercial e a auditoria de valor da página de preços) e encaminhamentos entre Atendimento → Desenvolvimento e Comercial → Jurídico.
 
 Para recarregar tudo do zero: `bin/rails db:reset`.
 
@@ -134,17 +154,20 @@ app/
   services/company/
     markdown.rb           Markdown seguro (Redcarpet, sem HTML cru)
     triage.rb             Triagem determinística e explicável por sinais
+    sales_machine.rb      Máquina de vendas do Comercial (estágios, faixas, loops, fatos)
     seeder.rb             Carrega organograma, estatutos e o dia de exemplo
     work_orders/
       transition.rb       Máquina de estados + porteiras + livro de registro
-  controllers/            dashboard, departments, work_orders, pages
+  controllers/            dashboard, departments, sales_machines, work_orders, pages
   views/                  ERB server-rendered (sem build de JS)
 config/company/
-  departments.yml         Organograma: 13 departamentos e 49 agentes
+  departments.yml         Organograma: 13 departamentos e 51 agentes
   departments/*.md        Estatuto de cada departamento
   routing.yml             Sinais e pesos da triagem
+  sales-machine.yml       Máquina de vendas do Comercial (livro de fatos incluído)
 docs/
   protocolo.md            Contrato de trabalho (também em /politicas)
+  maquina-de-vendas.md    Método adaptado do sales-machine-scaffold
   roadmap.md              Próximos passos
 ```
 
@@ -158,7 +181,7 @@ Decisões que valem saber:
 ## Testes e qualidade
 
 ```bash
-bin/rails test     # 32 testes: modelos, triagem, transições, fluxo HTTP e telas
+bin/rails test     # 43 testes: modelos, triagem, transições, máquina de vendas, fluxo HTTP e telas
 bin/rubocop
 bin/brakeman
 bin/ci             # roda estilo, auditorias de gems/importmap e testes
@@ -176,7 +199,7 @@ O CI no GitHub Actions roda `brakeman`, `bundler-audit`, `importmap audit`, `rub
 
 ## Roadmap
 
-O plano de evolução está em [`docs/roadmap.md`](docs/roadmap.md): motor de execução para os agentes, integração da esteira de seis estações do Fábrica Lab no Desenvolvimento, ferramentas por departamento, medição de KPIs, identidade e portarias reais, e auditoria automática da Qualidade.
+O plano de evolução está em [`docs/roadmap.md`](docs/roadmap.md): motor de execução para os agentes, integração da esteira de seis estações do Fábrica Lab no Desenvolvimento, proposta comercial gerada a partir do livro de fatos e do registro de lacunas, ferramentas por departamento, medição de KPIs, identidade e portarias reais, e auditoria automática da Qualidade.
 
 ## Licença
 

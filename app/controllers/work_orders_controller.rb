@@ -15,7 +15,14 @@ class WorkOrdersController < ApplicationController
 
   def new
     @departments = Department.ordered.to_a
-    @work_order = WorkOrder.new(priority: "normal")
+    @work_order = WorkOrder.new(
+      title: params[:title],
+      description: params[:description],
+      acceptance_criteria: params[:acceptance_criteria],
+      gate: params[:gate].presence_in(WorkOrder::GATES.keys),
+      priority: "normal"
+    )
+    @selected_department = params[:department_code].presence_in(@departments.map(&:code))
   end
 
   def create

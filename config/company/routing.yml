@@ -78,6 +78,23 @@ signals:
     oportunidade: 3
     oportunidades: 3
     fechamento: 2
+    posicionamento: 3
+    promessa: 3
+    maquina de vendas: 3
+    sinal de compra: 3
+    sinais de compra: 3
+    livro de fatos: 3
+    auditoria de valor: 3
+    loop: 2
+    loops: 2
+    pipeline: 2
+    playbook: 2
+    proposta comercial: 3
+    piloto: 2
+    persona: 2
+    personas: 2
+    diagnostico: 2
+    diagnosticos: 2
   mkt:
     campanha: 3
     campanhas: 3

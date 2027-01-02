@@ -259,6 +259,41 @@ module Company
         ]
       )
 
+      order!(
+        code: "OS-0014",
+        title: "Confirmar a palavra do comprador antes da próxima campanha",
+        description: "Marketing quer publicar a campanha do trimestre, mas a promessa central da oferta segue [a confirmar]. " \
+                     "A Diretoria precisa escolher, na palavra do comprador, o que a empresa vende — sem isso, a porteira de promessa comercial fica fechada.",
+        department: "com", agent: "com-posicionamento", status: "em_execucao", priority: "alta",
+        gate: "promessa", requester: "Diretoria", opened_at: now - 2.days, due_on: now.to_date + 5.days,
+        acceptance_criteria: "Palavra do comprador confirmada e registrada em config/company/sales-machine.yml " \
+                             "(core_value.confirmed_by_owner = true), com o motivo da escolha e a persona principal.",
+        triage: [ "Triagem sugeriu Marketing (5: campanha +3, publicar +2).", "Diretoria manteve Comercial como dono porque a decisão é a promessa central da oferta." ],
+        events: [
+          [ "abertura", "Diretoria", "Campanha do trimestre dependente da promessa central.", now - 2.days ],
+          [ "triagem", "Chefe de Gabinete", "Dono: Comercial. Porteira de promessa comercial aberta.", now - 2.days + 9.minutes ],
+          [ "inicio", "com-posicionamento", "Duas opções na mesa, com fatos do livro anexados; falta a escolha da Diretoria.", now - 1.day ]
+        ]
+      )
+
+      order!(
+        code: "OS-0015",
+        title: "Auditar a página de preços contra o livro de fatos",
+        description: "Marketing reescreveu a página de preços. Antes de publicar, a peça passa pela auditoria de valor: " \
+                     "cada afirmação precisa apontar para um fato, nenhuma palavra da lista de nunca dizer e um único próximo passo.",
+        department: "com", agent: "com-valor", status: "em_revisao", priority: "normal",
+        gate: "comunicacao_externa", requester: "Marketing", opened_at: now - 1.day,
+        acceptance_criteria: "Toda afirmação da página aponta para um fato; nenhuma palavra da lista de nunca dizer; um único próximo passo.",
+        evidence: "Auditoria: 12 afirmações, 2 sem fonte (F-03 e F-04, ambas a confirmar), 1 palavra inflada (\"completo\") e 1 CTA duplicado. " \
+                  "Correções sugeridas anexadas; aguardando a porteira de comunicação externa.",
+        triage: [ "Triagem automática — com (6): auditoria de valor (+3), livro de fatos (+3); qld empatou em 6 e perdeu pela ordem do organograma." ],
+        events: [
+          [ "abertura", "Marketing", "Página de preços reescrita depois da campanha.", now - 1.day ],
+          [ "triagem", "Chefe de Gabinete", "Dono: Comercial. A peça só publica com auditoria de valor.", now - 1.day + 6.minutes ],
+          [ "evidencia", "com-valor", "Auditoria registrada com 4 achados e correções; envio depende de aprovação de comunicação externa.", now - 6.hours ]
+        ]
+      )
+
       Handoff.find_or_create_by!(work_order: WorkOrder.find_by!(code: "OS-0002"), from_department: Department.find_by!(code: "atd"), to_department: Department.find_by!(code: "dev")) do |handoff|
         handoff.reason = "Bug reproduzido em produção pelo Suporte N2 (dois CNPJs no mesmo cadastro)."
         handoff.contract = "Entrada: passos de reprodução, log e print. Saída esperada: correção com teste de regressão. Aceite: boleto gerado para os dois CNPJs."

@@ -6,7 +6,7 @@
 
 Company Factory é uma **empresa de agentes de IA organizada por departamentos clássicos de ERP**. Ela existe para responder uma pergunta que a software factory sozinha não responde: quando uma empresa inteira é operada por agentes, quem faz o quê, com qual autonomia, mediante qual aprovação e com qual prova?
 
-O setor de **Desenvolvimento** é a **Software Factory** (a esteira de seis estações do Fábrica Lab). Os outros doze departamentos — Comercial, Marketing, Atendimento, Produto, Operações, Qualidade, Finanças, Suprimentos, Pessoas, Jurídico & Compliance, Tecnologia & Segurança e a Diretoria — cobrem o ciclo que um ERP clássico atende: receita, entrega, meio e governança.
+O setor de **Desenvolvimento** é a **Software Factory** (a esteira de seis estações do Fábrica Lab). O **Comercial** opera uma **máquina de vendas** adaptada do [sales-machine-scaffold](https://github.com/devton/sales-machine-scaffold): seis estágios mensuráveis, duas faixas, sinal de compra, loops que fecham, livro de fatos e auditoria de valor. Os outros onze departamentos — Marketing, Atendimento, Produto, Operações, Qualidade, Finanças, Suprimentos, Pessoas, Jurídico & Compliance, Tecnologia & Segurança e a Diretoria — cobrem o ciclo que um ERP clássico atende: receita, entrega, meio e governança.
 
 ## Para quem
 
@@ -22,7 +22,8 @@ O setor de **Desenvolvimento** é a **Software Factory** (a esteira de seis esta
 5. **Acompanhar a ordem** do início ao fim: evidência, revisão, aprovação nomeada, devolução, bloqueio, cancelamento — tudo no livro de registro.
 6. **Encaminhar trabalho entre departamentos** com contrato mínimo (entrada, saída esperada, aceite, prazo).
 7. **Impedir atalhos**: sem evidência não vai para revisão; sem nome humano não conclui; porteira aberta exige justificativa.
-8. Evoluir para agentes que **executam de verdade**, departamento por departamento, sem perder o protocolo.
+8. **Operar a máquina de vendas** do Comercial: estágios mensuráveis, sinal de compra por faixa, loops e auditoria de valor — sem publicar afirmação sem fato rastreado.
+9. Evoluir para agentes que **executam de verdade**, departamento por departamento, sem perder o protocolo.
 
 ## Princípios
 
@@ -31,6 +32,7 @@ O setor de **Desenvolvimento** é a **Software Factory** (a esteira de seis esta
 - **Sem prova, sem entrega.** Concluir exige evidência; a prova fica guardada com a ordem.
 - **Estado explícito.** "Bloqueada", "em revisão" e "devolvida" são estados de primeira classe, não erros escondidos.
 - **Explicar o encaminhamento.** A triagem mostra os sinais que pesaram e a Diretoria registra quando muda o dono.
+- **Só dizer o que é verdade.** No Comercial, toda afirmação externa aponta para um fato do livro; o que não foi confirmado fica `[a confirmar]` e para na porteira de promessa comercial.
 - **Configuração antes de código.** Departamento, agente, estatuto e sinal de triagem vivem em arquivos versionados.
 - **Estudo, não produção.** Sem autenticação, sem sandbox, sem execução real neste recorte.
 
